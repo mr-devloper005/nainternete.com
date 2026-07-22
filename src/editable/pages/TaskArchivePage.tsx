@@ -9,8 +9,11 @@ import { taskPageMetadata } from '@/config/site.content'
 import { taskPageVoices } from '@/editable/content/task-pages.content'
 import { EditableSiteShell } from '@/editable/shell/EditableSiteShell'
 import { getTaskTheme, taskThemeStyle } from '@/editable/theme/task-themes'
+import { Ads, getSlotSizes } from '@/lib/ads'
 
 export const revalidate = 3
+
+const pickRandom = (sizes: string[]) => sizes[Math.floor(Math.random() * sizes.length)]
 
 export const taskMetadata = (task: TaskKey, path: string) =>
   buildTaskMetadata(task, {
@@ -80,7 +83,7 @@ const taskGrid: Record<TaskKey, string> = {
 }
 
 // Shared premium surface: hairline border, soft radius, smooth lift on hover.
-const cardBase = 'group block rounded-[var(--tk-radius)] border border-[var(--tk-line)] bg-[var(--tk-surface)] transition duration-500 hover:-translate-y-1.5 hover:shadow-[0_32px_72px_rgba(15,23,42,0.14)]'
+const cardBase = 'group block rounded-[var(--tk-radius)] border border-[var(--tk-line)] bg-[var(--tk-surface)] transition duration-500 hover:-translate-y-1 hover:shadow-[0_24px_70px_rgba(8,8,8,0.12)]'
 
 export async function EditableTaskArchiveRoute({
   task,
@@ -111,17 +114,18 @@ export function TaskArchiveView({ task, posts, pagination, category, basePath }:
     <EditableSiteShell>
       <main style={taskThemeStyle(task)} className="min-h-screen bg-[var(--tk-bg)] text-[var(--tk-text)]">
         <header className="relative overflow-hidden border-b border-[var(--tk-line)]">
-          <div className="pointer-events-none absolute inset-x-0 -top-40 h-96 bg-[radial-gradient(60%_60%_at_50%_0%,var(--tk-glow),transparent_70%)]" />
-          <div className="relative mx-auto max-w-[var(--editable-container)] px-6 py-20 sm:py-28 lg:px-8">
-            <div className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.34em] text-[var(--tk-accent)]">
+          <div className="relative mx-auto max-w-[var(--editable-container)] px-5 py-[var(--editable-section-y-lg)] sm:px-8 lg:px-[5vw]">
+            <div className="flex items-center gap-3 text-[0.7rem] font-medium uppercase tracking-[0.3em] text-[var(--tk-muted)]">
               <span>{theme.kicker}</span>
-              <span className="h-1 w-1 rounded-full bg-[var(--tk-accent)] opacity-50" />
-              <span className="text-[var(--tk-muted)]">{label}</span>
+              <span className="h-1 w-1 rounded-full bg-[var(--tk-accent)]" />
+              <span>{categoryLabel}</span>
             </div>
-            <h1 className="editable-display mt-6 max-w-3xl text-balance text-[2.5rem] font-semibold leading-[1.06] tracking-[-0.03em] sm:text-5xl lg:text-6xl">
-              {voice?.headline || `Browse ${label}`}
+            <h1 className="mt-6 max-w-6xl text-balance text-[clamp(3.2rem,8vw,8rem)] font-normal leading-[0.94]">
+              {task === 'sbm' ? 'The resource shelf.' : voice?.headline || `Browse ${label}`}
             </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-[var(--tk-muted)]">{voice?.description || theme.note}</p>
+            <p className="mt-7 max-w-2xl text-lg leading-8 text-[var(--tk-muted)]">
+              {task === 'sbm' ? 'Curated links, references, and practical collections arranged for quick discovery.' : voice?.description || theme.note}
+            </p>
             {voice?.chips?.length ? (
               <div className="mt-8 flex flex-wrap gap-2.5">
                 {voice.chips.map((chip) => (
@@ -153,10 +157,19 @@ export function TaskArchiveView({ task, posts, pagination, category, basePath }:
           </div>
         </header>
 
-        <section className="mx-auto max-w-[var(--editable-container)] px-6 py-16 sm:py-20 lg:px-8">
+        <section className="mx-auto max-w-[var(--editable-container)] px-5 py-[var(--editable-section-y)] sm:px-8 lg:px-[5vw]">
           {posts.length ? (
             <div className={taskGrid[task]}>
-              {posts.map((post, index) => <ArchivePostCard key={post.id || post.slug} post={post} task={task} basePath={basePath} index={index} />)}
+              {posts.map((post, index) => (
+                <div key={post.id || post.slug} className={task === 'sbm' && index === 6 ? 'contents' : undefined}>
+                  {task === 'sbm' && index === 6 ? (
+                    <div className="md:col-span-2 xl:col-span-3">
+                      <Ads slot="feed" size={pickRandom(getSlotSizes('feed'))} showLabel />
+                    </div>
+                  ) : null}
+                  <ArchivePostCard post={post} task={task} basePath={basePath} index={index} />
+                </div>
+              ))}
             </div>
           ) : (
             <div className="mx-auto max-w-xl rounded-[var(--tk-radius)] border border-dashed border-[var(--tk-line)] bg-[var(--tk-surface)] px-8 py-16 text-center">
@@ -320,20 +333,19 @@ function ImageArchiveCard({ post, href, index }: { post: SitePost; href: string;
 function BookmarkArchiveCard({ post, href, index }: { post: SitePost; href: string; index: number }) {
   const website = getField(post, ['website', 'url', 'link'])
   return (
-    <Link href={href} className={`${cardBase} flex gap-4 p-6`}>
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--tk-accent-soft)] text-[var(--tk-accent)]">
+    <Link href={href} className={`${cardBase} grid min-h-[280px] p-6`}>
+      <div className="flex items-start justify-between gap-4">
+        <span className="text-[0.68rem] font-medium uppercase tracking-[0.24em] text-[var(--tk-muted)]">Saved {String(index + 1).padStart(2, '0')}</span>
         <Globe className="h-5 w-5" />
       </div>
-      <div className="min-w-0 flex-1">
-        <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-[var(--tk-muted)]">Saved · {String(index + 1).padStart(2, '0')}</span>
-        <h2 className="editable-display mt-1.5 text-lg font-semibold leading-snug tracking-[-0.02em]">{post.title}</h2>
-        <p className="mt-2 line-clamp-2 text-sm leading-6 text-[var(--tk-muted)]">{getSummary(post)}</p>
-        {website ? <p className="mt-3 truncate text-xs font-medium text-[var(--tk-accent)]">{cleanDomain(website)}</p> : null}
+      <div className="min-w-0 self-end">
+        {website ? <p className="truncate text-sm text-[var(--tk-muted)]">{cleanDomain(website)}</p> : null}
+        <h2 className="mt-3 text-3xl font-normal leading-[1.02]">{post.title}</h2>
+        <p className="mt-4 line-clamp-3 text-sm leading-7 text-[var(--tk-muted)]">{getSummary(post)}</p>
       </div>
     </Link>
   )
 }
-
 function PdfArchiveCard({ post, href }: { post: SitePost; href: string }) {
   const category = getCategory(post, 'Document')
   return (
@@ -365,3 +377,4 @@ function ProfileArchiveCard({ post, href }: { post: SitePost; href: string }) {
     </Link>
   )
 }
+
