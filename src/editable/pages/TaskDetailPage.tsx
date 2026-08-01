@@ -389,15 +389,7 @@ function BookmarkDetail({ post, related }: { post: SitePost; related: SitePost[]
           <BodyContent post={post} />
         </article>
         <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-[var(--tk-radius)] border border-[var(--tk-line)] bg-[var(--tk-surface)] p-6 shadow-[0_20px_70px_rgba(8,8,8,0.08)]">
-            <div className="flex items-center justify-between gap-4">
-              <p className="text-[0.68rem] uppercase tracking-[0.24em] text-[var(--tk-muted)]">Visit card</p>
-              <Bookmark className="h-4 w-4 text-[var(--tk-accent)]" />
-            </div>
-            <h2 className="mt-6 text-2xl font-normal leading-tight">{post.title}</h2>
-            <p className="mt-4 break-words rounded-[var(--tk-radius)] border border-[var(--tk-line)] bg-[var(--tk-raised)] px-4 py-3 text-sm text-[var(--tk-muted)]">{domain}</p>
-            {website ? <Link href={website} target="_blank" rel="noreferrer" className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--tk-text)] px-5 py-3 text-sm font-semibold text-[var(--tk-bg)] transition hover:-translate-y-0.5">Visit resource <ExternalLink className="h-4 w-4" /></Link> : null}
-          </div>
+          
           <Ads slot="sidebar" size={pickRandom(getSlotSizes('sidebar'))} showLabel />
           <div className="rounded-[var(--tk-radius)] border border-[var(--tk-line)] bg-[var(--tk-surface)] p-6">
             <p className="text-[0.68rem] uppercase tracking-[0.24em] text-[var(--tk-muted)]">Trust panel</p>
